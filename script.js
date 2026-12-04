@@ -5,11 +5,7 @@ function brl(v){return "R$ "+v.toFixed(2).replace(".",",")}
 function achar(id){return perfumes.filter(function(p){return p.id===id})[0]}
 
 
-var OMNI_CANAL="01A1FBFF0E817D7D83FF52D8B2009043";
-var OMNI_TOKEN="1441440FA13FDDACD0578AE1";
-var OMNI_URL="https://api.omni.z-api.io/v1/channels/"+OMNI_CANAL+"/messages";
 var MEU_NUMERO="5561994547577";
-var enviando=false;
 
 
 var MARCAS=["Eudora","O Boticário"], marcaAtual="Todas";
@@ -77,7 +73,6 @@ function renderPag(){
 function escolherPag(i){pagto=FORMAS[i];document.getElementById("erro").textContent="";renderPag()}
 
 function enviar(){
-  if(enviando)return;
   var ids=Object.keys(carrinho);
   if(!ids.length)return;
   var nome=document.getElementById("cliente").value.trim(), total=0;
@@ -97,31 +92,14 @@ function enviar(){
   msg+="\nPagamento: "+pagto;
   msg+="\nEndereço: "+endereco+(compl?" ("+compl+")":"");
 
-  enviando=true;
-  document.getElementById("erro").textContent="Enviando pedido...";
+  var url="https://wa.me/"+MEU_NUMERO+"?text="+encodeURIComponent(msg);
+  var w=window.open(url,"_blank");
+  if(!w)window.location.href=url;
 
-  fetch(OMNI_URL,{
-    method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+OMNI_TOKEN},
-    body:JSON.stringify({
-      recipient:{identifier:MEU_NUMERO},
-      content:{type:"TEXT",body:{message:msg}}
-    })
-  }).then(function(r){
-    return r.text().then(function(t){
-      console.log("Omni Z-API:",r.status,t);
-      if(!r.ok)throw new Error(r.status);
-    });
-  }).then(function(){
-    carrinho={};
-    atualizar();
-    abrir(false);
-    document.getElementById("erro").textContent="";
-    alert("Pedido enviado com sucesso! Em breve entraremos em contato.");
-  }).catch(function(e){
-    console.error(e);
-    document.getElementById("erro").textContent="Não foi possível enviar o pedido. Tente novamente.";
-  }).then(function(){enviando=false});
+  carrinho={};
+  atualizar();
+  abrir(false);
+  document.getElementById("erro").textContent="";
 }
 
 document.getElementById("contato").href="https://wa.me/"+WHATS;
