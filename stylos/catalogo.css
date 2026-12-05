@@ -587,8 +587,11 @@ input:focus{
     margin-top:16px;
 }
 .foto{
-    background:#fff;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden
+    background:#fff;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;
 }
 .foto img{
     width:100%;height:100%;object-fit:contain
+}
+.avisos{
+    font-size:12px;line-height:1.5;color:#a99fd0;text-align:center;margin:0 16px 12px;
 }
