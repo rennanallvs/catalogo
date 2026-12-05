@@ -30,13 +30,22 @@
    </div></div>
 <main class="grid" id="lista"></main>
 
-     <button class="fab" id="fab" onclick="abrir(true)"><span id="fabq">🛒 0 itens</span><span id="fabt">R$ 0,00</span></button>
+     <button class="fab" id="fab" onclick="abrir(true)">
+      <span id="fabq">🛒 0 itens</span>
+      <span id="fabt">R$ 0,00</span>
+    </button>
 
    <div class="fundo" id="fundo" onclick="if(event.target===this)abrir(false)">
    <div class="gaveta">
-    <h2>Seu carrinho <button onclick="abrir(false)">✕</button></h2>
+    <h2>Seu carrinho <button onclick="abrir(false)">
+      ✕
+    </button>
+    </h2>
    <div id="itens"></div>
-   <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
+   <div class="total">
+    <span>Total</span>
+    <span id="total">R$ 0,00</span>
+  </div>
    <div class="pag-t">Como você quer pagar?</div>
    <div class="pags" id="pags"></div>
    <div class="erro" id="erro"></div>
@@ -51,14 +60,18 @@
 
    <div class="zoom" id="zoom" onclick="if(event.target===this)fechar()">
    <div class="caixa">
-   <button class="fechar" onclick="fechar()">✕</button>
+   <button class="fechar" onclick="fechar()">
+    ✕
+  </button>
    <div class="grande" id="zFoto"></div>
    <div class="dados">
    <div class="marca" id="zMarca"></div>
    <div class="nome" id="zNome" style="font-size:20px;cursor:default"></div>
    <div class="nota" id="zNota"></div>
    <div class="preco" id="zPreco" style="font-size:20px;margin-top:6px"></div>
-    <button class="add" id="zAdd">+ Adicionar ao carrinho</button>
+    <button class="add" id="zAdd">
+      + Adicionar ao carrinho
+    </button>
    </div>
    </div>
    </div>
@@ -66,7 +79,10 @@
 
 <div class="menu-fundo" id="menuFundo" onclick="if(event.target===this)fecharMenu()">
   <aside class="menu">
-    <div class="menu-topo"><strong>Informações</strong><button onclick="fecharMenu()">✕</button></div>
+    <div class="menu-topo">
+      <strong>Informações</strong>
+      <button onclick="fecharMenu()">✕</button>
+    </div>
 
     <h3>[SEU NOME OU RAZÃO SOCIAL]</h3>
     <p>CNPJ: [00.000.000/0000-00]</p>

@@ -1,16 +1,25 @@
-var pagto="";
+var pagto="", parcelas=1, MAX_PARC=3;
 var cats=["Todos"].concat(perfumes.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i}));
 var atual="Todos", carrinho={};
 function brl(v){return "R$ "+v.toFixed(2).replace(".",",")}
 function achar(id){return perfumes.filter(function(p){return p.id===id})[0]}
-
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 
 var MEU_NUMERO="5561994547677";
 
+var FORMAS_PAG;
+try{FORMAS_PAG=FORMAS}catch(e){FORMAS_PAG=["Pix","Cartão","Dinheiro"]}
+
+function totalCarrinho(){
+  var t=0;
+  Object.keys(carrinho).forEach(function(id){t+=carrinho[id]*achar(+id).preco});
+  return t;
+}
+function ehCartao(){return /cart/i.test(pagto)&&!/d[ée]b/i.test(pagto)}
 
 var MARCAS=["Eudora","O Boticário"], marcaAtual="Todas";
 function cartao(p){
-  return '<div class="card"><div class="foto" onclick="ver('+p.id+')">'+(p.img?'<img src="'+p.img+'" alt="'+p.nome+'" loading="lazy">':p.foto)+'</div><div class="marca">'+p.b+' · '+p.marca+'</div><div class="nome" onclick="ver('+p.id+')">'+p.nome+'</div><div class="nota">'+p.nota+'</div><div class="linha"><span class="preco">'+(p.de?'<span class="de">'+brl(p.de)+'</span>':'')+brl(p.preco)+'</span><button class="add" onclick="mudar('+p.id+',1)">+ Adicionar</button></div></div>';
+  return '<div class="card"><div class="foto" onclick="ver('+p.id+')">'+(p.img?'<img src="'+p.img+'" alt="'+esc(p.nome)+'" loading="lazy">':p.foto)+'</div><div class="marca">'+p.b+' · '+p.marca+'</div><div class="nome" onclick="ver('+p.id+')">'+p.nome+'</div><div class="nota">'+p.nota+'</div><div class="linha"><span class="preco">'+(p.de?'<span class="de">'+brl(p.de)+'</span>':'')+brl(p.preco)+'</span><button class="add" onclick="mudar('+p.id+',1)">+ Adicionar</button></div></div>';
 }
 function mostrar(){
   var q=document.getElementById("busca").value.toLowerCase();
@@ -49,12 +58,13 @@ function atualizar(){
   document.getElementById("fabq").textContent="🛒 "+qtd+(qtd===1?" item":" itens");
   document.getElementById("fabt").textContent=brl(total);
   document.getElementById("fab").classList.toggle("ver",qtd>0);
+  renderPag();
   if(!qtd)abrir(false);
 }
 
 function ver(id){
   var p=achar(id);
-  document.getElementById("zFoto").innerHTML=p.img?'<img src="'+p.img+'" alt="'+p.nome+'">':p.foto;
+  document.getElementById("zFoto").innerHTML=p.img?'<img src="'+p.img+'" alt="'+esc(p.nome)+'">':p.foto;
   document.getElementById("zMarca").textContent=p.b+" · "+p.marca;
   document.getElementById("zNome").textContent=p.nome;
   document.getElementById("zNota").textContent=p.nota;
@@ -66,11 +76,25 @@ function fechar(){document.getElementById("zoom").classList.remove("ver")}
 function abrir(v){document.getElementById("fundo").classList.toggle("ver",v)}
 
 function renderPag(){
-  document.getElementById("pags").innerHTML=FORMAS.map(function(f,i){
+  var h=FORMAS_PAG.map(function(f,i){
     return '<button class="'+(f===pagto?'on':'')+'" onclick="escolherPag('+i+')">'+f+'</button>';
   }).join("");
+  if(ehCartao()){
+    var t=totalCarrinho();
+    h+='<div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
+    for(var n=1;n<=MAX_PARC;n++){
+      h+='<button class="'+(n===parcelas?'on':'')+'" onclick="escolherParcela('+n+')">'+n+'x de '+brl(t/n)+'</button>';
+    }
+    h+='</div>';
+  }
+  document.getElementById("pags").innerHTML=h;
 }
-function escolherPag(i){pagto=FORMAS[i];document.getElementById("erro").textContent="";renderPag()}
+function escolherPag(i){
+  pagto=FORMAS_PAG[i];parcelas=1;
+  document.getElementById("erro").textContent="";
+  renderPag();
+}
+function escolherParcela(n){parcelas=n;renderPag()}
 
 function enviar(){
   var ids=Object.keys(carrinho);
@@ -89,7 +113,7 @@ function enviar(){
     msg+="• "+n+"x "+p.nome+" ("+p.marca+") - "+brl(n*p.preco)+"\n";
   });
   msg+="\n*Total: "+brl(total)+"*";
-  msg+="\nPagamento: "+pagto;
+  msg+="\nPagamento: "+pagto+(ehCartao()?" em "+parcelas+"x de "+brl(total/parcelas):"");
   msg+="\nEndereço: "+endereco+(compl?" ("+compl+")":"");
 
   var url="https://wa.me/"+MEU_NUMERO+"?text="+encodeURIComponent(msg);
@@ -97,11 +121,12 @@ function enviar(){
   if(!w)window.location.href=url;
 
   carrinho={};
+  pagto="";parcelas=1;
   atualizar();
   abrir(false);
   document.getElementById("erro").textContent="";
 }
 
-document.getElementById("contato").href="https://wa.me/"+WHATS;
+document.getElementById("contato").href="https://wa.me/"+MEU_NUMERO;
 renderPag();
 mostrar();atualizar();
