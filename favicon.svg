@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="12 8 41 48">
   <defs>
-    <linearGradient id="a" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#B1060F"/><stop offset="1" stop-color="#8E0710"/></linearGradient>
-    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6121D"/><stop offset="1" stop-color="#B1060F"/></linearGradient>
+    <linearGradient id="a" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#B1060F"/>
+        <stop offset="1" stop-color="#8E0710"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F6121D"/>
+        <stop offset="1" stop-color="#B1060F"/>
+    </linearGradient>
   </defs>
   <rect x="15" y="10" width="10" height="44" fill="url(#a)"/>
   <path fill="url(#b)" fill-rule="evenodd" d="M25 10H33C42 10 48 15 48 23.5C48 32 42 38 33 38H25ZM25 18H32.5C36 18 39 20 39 23.5C39 27 36 30 32.5 30H25Z"/>
