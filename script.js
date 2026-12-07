@@ -1,3 +1,16 @@
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBbZeqQJPIswnSZWTmnRAVlF6eK1JFG9yg",
+  authDomain: "catalogo-perfumes-37037.firebaseapp.com",
+  projectId: "catalogo-perfumes-37037",
+  storageBucket: "catalogo-perfumes-37037.firebasestorage.app",
+  messagingSenderId: "468420079776",
+  appId: "1:468420079776:web:941fa8baf6bf1fdb31d9c5"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+
 var pagto="", parcelas=1, MAX_PARC=3, MIN_PARC=300, DESC_PIX=0.05, MIN_PIX=200;
 var cats=["Todos"].concat(perfumes.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i}));
 var atual="Todos", carrinho={};
@@ -183,23 +196,26 @@ document.querySelectorAll('#estrelas span').forEach(s=>{
   });
 });
 
-function carregarAvaliacoes(){ return JSON.parse(localStorage.getItem('avaliacoes')||'[]') }
-function salvarAvaliacoes(lista){ localStorage.setItem('avaliacoes', JSON.stringify(lista)) }
+
 
 function enviarAvaliacao(){
   if(!notaAtual){ alert('Selecione de 1 a 5 estrelas'); return }
   const texto = document.getElementById('comentario').value.trim();
-  const lista = carregarAvaliacoes();
-  lista.unshift({nota:notaAtual, texto, data:new Date().toLocaleDateString('pt-BR')});
-  salvarAvaliacoes(lista);
-  document.getElementById('comentario').value='';
-  notaAtual=0;
-  document.querySelectorAll('#estrelas span').forEach(x=>x.classList.remove('ativa'));
-  mostrarAvaliacoes();
+  db.collection('avaliacoes').add({
+    nota: notaAtual,
+    texto: texto,
+    data: new Date().toLocaleDateString('pt-BR'),
+    criado: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(()=>{
+    document.getElementById('comentario').value='';
+    notaAtual=0;
+    document.querySelectorAll('#estrelas span').forEach(x=>x.classList.remove('ativa'));
+  });
 }
 
-function mostrarAvaliacoes(){
-  const lista = carregarAvaliacoes();
+db.collection('avaliacoes').orderBy('criado','desc').onSnapshot(function(snapshot){
+  const lista = [];
+  snapshot.forEach(doc=>lista.push(doc.data()));
   const media = lista.length ? (lista.reduce((a,b)=>a+b.nota,0)/lista.length).toFixed(1) : 0;
   document.getElementById('mediaAval').innerHTML = lista.length ? `⭐ ${media} de 5 (${lista.length} avaliações)` : 'Seja o primeiro a avaliar';
   document.getElementById('listaComentarios').innerHTML = lista.map(c=>`
@@ -208,5 +224,4 @@ function mostrarAvaliacoes(){
       ${c.texto ? `<div>${c.texto}</div>` : ''}
       <div class="data">${c.data}</div>
     </div>`).join('');
-}
-mostrarAvaliacoes();
+});
