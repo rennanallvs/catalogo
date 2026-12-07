@@ -182,7 +182,7 @@ function enviar(){
 
 document.getElementById("contato").href="https://wa.me/"+MEU_NUMERO;
 var av=document.getElementById("avisos");
-if(av)av.textContent="Pix com "+Math.round(DESC_PIX*100)+"% de desconto acima de "+brl(MIN_PIX).replace(",00","")+" · Crédito em até "+MAX_PARC+"x acima de "+brl(MIN_PARC).replace(",00","");
+if(av)av.textContent="Entrega grátis em Brasília (DF) e região · Pix com "+Math.round(DESC_PIX*100)+"% de desconto acima de "+brl(MIN_PIX).replace(",00","")+" · Crédito em até "+MAX_PARC+"x acima de "+brl(MIN_PARC).replace(",00","");
 renderPag();
 mostrar();atualizar();
 function abrirAvaliacao(){ document.getElementById("avalFundo").classList.add("ver") }
