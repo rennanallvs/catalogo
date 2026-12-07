@@ -6,13 +6,13 @@ var FORMAS=["Pix","Cartão de crédito","Cartão de débito","Dinheiro"];
 var perfumes=[
 {id:1,b:"Eudora",marca:"Diva",nome:"Diva Fabulosa",cat:"Feminino",nota:"Colônia 100 ml · Floriental Frutal",preco:149.9,de:null,foto:"🧴",img:"imgs/1.jpg"},
 
-{id:2,b:"Eudora",marca:"Diva",nome:"Diva Absoluta",cat:"Feminino",nota:"Colônia 100 ml · Floriental Frutal",preco:149.9,de:null,foto:"🧴",img:"imgs/2.jpg"},
+{id:2,b:"Eudora",marca:"Diva",nome:"Diva Absoluta",cat:"Feminino",nota:"Colônia 100 ml · Floriental Frutal",preco:149.9,de:null,foto:"🧴",img:"imgs/2.jpg",estoque:false},
 
 {id:3,b:"Eudora",marca:"Diva",nome:"Diva Suprema",cat:"Feminino",nota:"Colônia 100 ml · Floriental Floral",preco:149.9,de:null,foto:"🧴",img:"imgs/3.jpg"},
 
 {id:4,b:"Eudora",marca:"Diva",nome:"Diva Esplêndida",cat:"Feminino",nota:"Colônia 100 ml · Floriental Amadeirado",preco:149.9,de:null,foto:"🧴",img:"imgs/4.jpg"},
 
-{id:5,b:"Eudora",marca:"Diva",nome:"Diva",cat:"Feminino",nota:"Colônia 100 ml · Oriental Floral",preco:109.9,de:149.9,foto:"🧴",img:"imgs/5.jpg"},
+{id:5,b:"Eudora",marca:"Diva",nome:"Diva",cat:"Feminino",nota:"Colônia 100 ml · Oriental Floral",preco:109.9,de:149.9,foto:"🧴",img:"imgs/5.jpg",estoque:false},
 
 {id:6,b:"Eudora",marca:"Diva",nome:"Diva Mirage",cat:"Feminino",nota:"Colônia 100 ml · Floriental Ambarado",preco:124.9,de:154.9,foto:"🧴",img:"imgs/6.jpg"},
 
@@ -432,3 +432,5 @@ var perfumes=[
 
 {id:213,b:"O Boticário",marca:"Boticollection",nome:"Boticollection Portinari",cat:"Masculino",nota:"Colônia 100 ml · Chipre Ambarada",preco:209.9,de:null,foto:"🧴",img:"imgs/213.jpg"}
 ];
+
+perfumes.forEach(function(p){ if(p.estoque===undefined) p.estoque=true });

@@ -13,6 +13,7 @@
  <body>
   <section class="hero">
     <button class="menu-btn" onclick="abrirMenu()" aria-label="Menu de informações">☰</button>
+    <button class="menu-btn" id="avalBtn" onclick="abrirAvaliacao()" aria-label="Avaliações" style="top:70px">⭐</button>
    <div class="monograma"><span>WJ</span></div>
     <h1 id="nomeLoja">
       Walleyn.Jeckson
@@ -105,6 +106,21 @@
     </details>
 
     <p class="peq">Preços e disponibilidade podem mudar conforme a campanha das marcas. Imagens ilustrativas. Eudora e O Boticário são marcas de seus respectivos titulares.</p>
+  </aside>
+</div>
+<div class="menu-fundo" id="avalFundo" onclick="if(event.target===this)fecharAvaliacao()">
+  <aside class="menu">
+    <div class="menu-topo">
+      <strong>Avaliações</strong>
+      <button onclick="fecharAvaliacao()">✕</button>
+    </div>
+    <div class="estrelas" id="estrelas">
+      <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+    </div>
+    <textarea id="comentario" placeholder="Deixe seu comentário (opcional)"></textarea>
+    <button class="enviar-aval" onclick="enviarAvaliacao()">Enviar avaliação</button>
+    <div class="media" id="mediaAval"></div>
+    <div class="lista-comentarios" id="listaComentarios"></div>
   </aside>
 </div>
 

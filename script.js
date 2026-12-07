@@ -26,8 +26,14 @@ function totalFinal(){return totalCarrinho()-descontoPix()}
 
 var MARCAS=["Eudora","O Boticário"], marcaAtual="Todas";
 function cartao(p){
-  return '<div class="card"><div class="foto" onclick="ver('+p.id+')">'+(p.img?'<img src="'+p.img+'" alt="'+esc(p.nome)+'" loading="lazy">':p.foto)+'</div><div class="marca">'+p.b+' · '+p.marca+'</div><div class="nome" onclick="ver('+p.id+')">'+p.nome+'</div><div class="nota">'+p.nota+'</div><div class="linha"><span class="preco">'+(p.de?'<span class="de">'+brl(p.de)+'</span>':'')+brl(p.preco)+'</span><button class="add" onclick="mudar('+p.id+',1)">+ Adicionar</button></div></div>';
+  var disp = p.estoque!==false;
+  var tag = disp ? '' : '<div class="tag-esgotado">Indisponível</div>';
+  var btn = disp
+    ? '<button class="add" onclick="mudar('+p.id+',1)">+ Adicionar</button>'
+    : '<button class="add" disabled>Esgotado</button>';
+  return '<div class="card'+(disp?'':' indisponivel')+'"><div class="foto" onclick="ver('+p.id+')">'+(p.img?'<img src="'+p.img+'" alt="'+esc(p.nome)+'" loading="lazy">':p.foto)+tag+'</div><div class="marca">'+p.b+' · '+p.marca+'</div><div class="nome" onclick="ver('+p.id+')">'+p.nome+'</div><div class="nota">'+p.nota+'</div><div class="linha"><span class="preco">'+(p.de?'<span class="de">'+brl(p.de)+'</span>':'')+brl(p.preco)+'</span>'+btn+'</div></div>';
 }
+
 function mostrar(){
   var q=document.getElementById("busca").value.toLowerCase();
   document.getElementById("marcas").innerHTML=["Todas"].concat(MARCAS).map(function(m){
@@ -72,12 +78,22 @@ function atualizar(){
 
 function ver(id){
   var p=achar(id);
-  document.getElementById("zFoto").innerHTML=p.img?'<img src="'+p.img+'" alt="'+esc(p.nome)+'">':p.foto;
+  var disp = p.estoque!==false;
+  document.getElementById("zFoto").innerHTML=(p.img?'<img src="'+p.img+'" alt="'+esc(p.nome)+'">':p.foto)+(disp?'':'<div class="tag-esgotado">Indisponível</div>');
   document.getElementById("zMarca").textContent=p.b+" · "+p.marca;
   document.getElementById("zNome").textContent=p.nome;
   document.getElementById("zNota").textContent=p.nota;
   document.getElementById("zPreco").innerHTML=(p.de?'<span class="de">'+brl(p.de)+'</span>':'')+brl(p.preco);
-  document.getElementById("zAdd").onclick=function(){mudar(p.id,1);fechar()};
+  var zAdd=document.getElementById("zAdd");
+  if(disp){
+    zAdd.disabled=false;
+    zAdd.textContent="+ Adicionar ao carrinho";
+    zAdd.onclick=function(){mudar(p.id,1);fechar()};
+  }else{
+    zAdd.disabled=true;
+    zAdd.textContent="Esgotado";
+    zAdd.onclick=null;
+  }
   document.getElementById("zoom").classList.add("ver");
 }
 function fechar(){document.getElementById("zoom").classList.remove("ver")}
@@ -156,3 +172,41 @@ var av=document.getElementById("avisos");
 if(av)av.textContent="Pix com "+Math.round(DESC_PIX*100)+"% de desconto acima de "+brl(MIN_PIX).replace(",00","")+" · Crédito em até "+MAX_PARC+"x acima de "+brl(MIN_PARC).replace(",00","");
 renderPag();
 mostrar();atualizar();
+function abrirAvaliacao(){ document.getElementById("avalFundo").classList.add("ver") }
+function fecharAvaliacao(){ document.getElementById("avalFundo").classList.remove("ver") }
+
+let notaAtual = 0;
+document.querySelectorAll('#estrelas span').forEach(s=>{
+  s.addEventListener('click',()=>{
+    notaAtual = +s.dataset.v;
+    document.querySelectorAll('#estrelas span').forEach(x=>x.classList.toggle('ativa', +x.dataset.v <= notaAtual));
+  });
+});
+
+function carregarAvaliacoes(){ return JSON.parse(localStorage.getItem('avaliacoes')||'[]') }
+function salvarAvaliacoes(lista){ localStorage.setItem('avaliacoes', JSON.stringify(lista)) }
+
+function enviarAvaliacao(){
+  if(!notaAtual){ alert('Selecione de 1 a 5 estrelas'); return }
+  const texto = document.getElementById('comentario').value.trim();
+  const lista = carregarAvaliacoes();
+  lista.unshift({nota:notaAtual, texto, data:new Date().toLocaleDateString('pt-BR')});
+  salvarAvaliacoes(lista);
+  document.getElementById('comentario').value='';
+  notaAtual=0;
+  document.querySelectorAll('#estrelas span').forEach(x=>x.classList.remove('ativa'));
+  mostrarAvaliacoes();
+}
+
+function mostrarAvaliacoes(){
+  const lista = carregarAvaliacoes();
+  const media = lista.length ? (lista.reduce((a,b)=>a+b.nota,0)/lista.length).toFixed(1) : 0;
+  document.getElementById('mediaAval').innerHTML = lista.length ? `⭐ ${media} de 5 (${lista.length} avaliações)` : 'Seja o primeiro a avaliar';
+  document.getElementById('listaComentarios').innerHTML = lista.map(c=>`
+    <div class="comentario-item">
+      <div class="estr">${'★'.repeat(c.nota)}${'☆'.repeat(5-c.nota)}</div>
+      ${c.texto ? `<div>${c.texto}</div>` : ''}
+      <div class="data">${c.data}</div>
+    </div>`).join('');
+}
+mostrarAvaliacoes();
